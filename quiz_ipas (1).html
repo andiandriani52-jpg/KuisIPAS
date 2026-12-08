@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz IPAS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f2f9f6;
+    }
+    .option-card {
+      transition: all 0.18s ease-in-out;
+    }
+    .option-card:hover {
+      transform: translateY(-1px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #6ee7b7;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- Top Header -->
+  <header class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3.5 sm:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-white/15 backdrop-blur flex items-center justify-center text-2xl shadow-inner shrink-0 border border-white/25">
+          🌿
+        </div>
+        <div>
+          <p class="text-[11px] sm:text-xs font-bold tracking-wider uppercase text-emerald-100">
+            Kelas VI • Latihan Interaktif
+          </p>
+          <h1 class="text-lg sm:text-xl font-extrabold leading-tight tracking-tight">
+            Quiz IPAS
+          </h1>
+        </div>
+      </div>
+
+      <!-- Live Quiz Status Bar -->
+      <div id="headerQuizMeta" class="hidden flex items-center justify-between sm:justify-end gap-2.5 bg-black/25 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/15">
+        <span id="headerStudentBadge" class="truncate max-w-[170px] sm:max-w-[220px]">👤 Siswa</span>
+        <span class="text-emerald-200">|</span>
+        <span id="headerTimer" class="font-mono flex items-center gap-1">⏱️ 00:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-5xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- ==================== VIEW 1: START / STUDENT IDENTITY ==================== -->
+    <section id="startScreen" class="max-w-2xl mx-auto">
+      <div class="bg-white rounded-3xl shadow-xl shadow-emerald-950/5 border border-emerald-100 overflow-hidden">
+        <!-- Banner -->
+        <div class="bg-gradient-to-br from-emerald-50 via-teal-50 to-green-50 p-6 sm:p-8 border-b border-emerald-100">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-700 text-white text-xs font-bold mb-3 shadow-xs">
+            <span>🔬🌏 Kelas VI • 30 Soal Objektif</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">
+            Quiz IPAS
+          </h2>
+          <p class="text-slate-600 text-sm sm:text-base leading-relaxed">
+            Latihan interaktif Ilmu Pengetahuan Alam dan Sosial (IPAS) Kelas VI mencakup materi Sistem Pencernaan, Sistem Pernapasan, Perjuangan Pahlawan Daerah, serta Filosofi Kearifan Lokal &amp; Kebhinekaan. Bacalah setiap soal dan pernyataan dengan cermat sebelum memilih jawaban.
+          </p>
+        </div>
+
+        <!-- Form & Mode Selection -->
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Student Identity Inputs -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="sm:col-span-2">
+              <label for="studentName" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Nama Lengkap Siswa <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="text"
+                id="studentName"
+                placeholder="Contoh: Siti Nurhaliza Putri"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 outline-none text-slate-800 font-medium transition"
+              />
+            </div>
+            <div>
+              <label for="studentAbsen" class="block text-sm font-bold text-slate-700 mb-1.5">
+                Nomor Urut Absen <span class="text-rose-600">*</span>
+              </label>
+              <input
+                type="number"
+                id="studentAbsen"
+                min="1"
+                max="60"
+                placeholder="Contoh: 12"
+                class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-100 outline-none text-slate-800 font-medium transition"
+              />
+            </div>
+          </div>
+
+          <!-- Validation Message Box -->
+          <div id="formErrorBox" class="hidden p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold flex items-center gap-2">
+            <span>⚠️</span>
+            <span id="formErrorText">Silakan isi Nama Lengkap dan Nomor Urut Absen terlebih dahulu!</span>
+          </div>
+
+          <!-- Practice Mode Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2.5">
+              Pilih Mode Pengerjaan Quiz:
+            </label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="modeSelector">
+              <label class="mode-option cursor-pointer rounded-2xl border-2 border-emerald-600 bg-emerald-50/70 p-4 flex items-start gap-3 transition">
+                <input type="radio" name="quizMode" value="all" checked class="mt-1 w-4 h-4 accent-emerald-600" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">Semua Soal (30 Soal)</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Lengkap Bagian A, B, dan C (Skor Maksimal: 60)</div>
+                </div>
+              </label>
+
+              <label class="mode-option cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-emerald-300 bg-white p-4 flex items-start gap-3 transition">
+                <input type="radio" name="quizMode" value="A" class="mt-1 w-4 h-4 accent-emerald-600" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">Bagian A: PG Biasa (10 Soal)</div>
+                  <div class="text-xs text-slate-600 mt-0.5">1 poin/soal (Skor Maksimal: 10)</div>
+                </div>
+              </label>
+
+              <label class="mode-option cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-emerald-300 bg-white p-4 flex items-start gap-3 transition">
+                <input type="radio" name="quizMode" value="B" class="mt-1 w-4 h-4 accent-emerald-600" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">Bagian B: PGK MCMA (10 Soal)</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Maks 2 poin/soal (Skor Maksimal: 20)</div>
+                </div>
+              </label>
+
+              <label class="mode-option cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-emerald-300 bg-white p-4 flex items-start gap-3 transition">
+                <input type="radio" name="quizMode" value="C" class="mt-1 w-4 h-4 accent-emerald-600" />
+                <div>
+                  <div class="font-bold text-slate-900 text-sm sm:text-base">Bagian C: PGK Kategori (10 Soal)</div>
+                  <div class="text-xs text-slate-600 mt-0.5">Maks 3 poin/soal (Skor Maksimal: 30)</div>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <!-- Scoring Guide Card -->
+          <div class="bg-teal-50/90 border border-teal-200 rounded-2xl p-4 text-xs sm:text-sm text-teal-950 space-y-1.5">
+            <div class="font-bold flex items-center gap-1.5 text-teal-900">
+              <span>📋 Petunjuk &amp; Sistem Penskoran (Skor Maksimal 60 → Nilai 0–100):</span>
+            </div>
+            <ul class="list-disc list-inside space-y-1 text-teal-900/90 pl-1">
+              <li><strong>Bagian A (10 Soal PG Biasa):</strong> Pilih 1 jawaban paling tepat = <strong>1 poin</strong> (Maks 10).</li>
+              <li><strong>Bagian B (10 Soal PGK MCMA):</strong> Centang seluruh pernyataan benar tanpa opsi salah = <strong>2 poin</strong>; sebagian benar tanpa opsi salah = <strong>1 poin</strong>; memilih opsi salah/kosong = <strong>0 poin</strong> (Maks 20).</li>
+              <li><strong>Bagian C (10 Soal PGK Kategori):</strong> 3 pernyataan benar = <strong>3 poin</strong>; 2 benar = <strong>2 poin</strong>; 1 benar = <strong>1 poin</strong> (Maks 30).</li>
+            </ul>
+          </div>
+
+          <!-- Start Button -->
+          <button
+            id="btnStartQuiz"
+            type="button"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-emerald-700 via-emerald-600 to-teal-600 hover:from-emerald-800 hover:via-emerald-700 hover:to-teal-700 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-200 transition transform active:scale-[0.99] flex items-center justify-center gap-2"
+          >
+            <span>🚀 Mulai Kuis</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: ACTIVE QUIZ ==================== -->
+    <section id="quizScreen" class="hidden space-y-5">
+      <!-- Progress & Top Controls -->
+      <div class="bg-white rounded-2xl shadow-sm border border-emerald-100 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="questionSectionBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+              Bagian A • PG Biasa
+            </span>
+            <span id="questionTopicBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-teal-100 text-teal-900">
+              IPAS Kelas VI
+            </span>
+          </div>
+          <div class="text-xs sm:text-sm font-bold text-slate-600">
+            Terjawab: <span id="answeredCountText" class="text-emerald-700">0</span> / <span id="totalQuestionsText">30</span>
+          </div>
+        </div>
+        <!-- Visual Progress Bar -->
+        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBarFill" class="h-full bg-gradient-to-r from-emerald-600 via-teal-600 to-green-500 rounded-full transition-all duration-300" style="width: 3%"></div>
+        </div>
+      </div>
+
+      <!-- Main Layout: Question Card + Number Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left / Main Question Area (8 cols) -->
+        <div class="lg:col-span-8 bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-7 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">
+              Soal Nomor <span id="currentNumberLabel" class="text-emerald-700">1</span>
+            </h2>
+            <div class="flex items-center gap-2">
+              <button
+                id="btnToggleDoubt"
+                type="button"
+                class="px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 bg-white border-amber-300 text-amber-800 hover:bg-amber-50"
+              >
+                <span>🚩</span>
+                <span id="doubtBtnText">Tandai Ragu-Ragu</span>
+              </button>
+              <span id="pointsInfoLabel" class="text-xs font-bold px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                Maks 1 Poin
+              </span>
+            </div>
+          </div>
+
+          <!-- Stimulus Box -->
+          <div id="stimulusContainer" class="hidden"></div>
+
+          <!-- Question Prompt -->
+          <div id="questionPrompt" class="text-base sm:text-lg font-bold text-slate-800 leading-relaxed"></div>
+
+          <!-- Interactive Options Area -->
+          <div id="optionsContainer" class="space-y-3"></div>
+
+          <!-- Navigation Buttons -->
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button
+              id="btnPrev"
+              type="button"
+              class="px-4 sm:px-5 py-3 rounded-xl border-2 border-slate-200 hover:bg-slate-50 text-slate-700 font-bold text-sm sm:text-base transition disabled:opacity-40 disabled:cursor-not-allowed flex items-center gap-1.5"
+            >
+              <span>⬅️</span>
+              <span>Sebelumnya</span>
+            </button>
+
+            <button
+              id="btnNext"
+              type="button"
+              class="px-5 sm:px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center gap-1.5"
+            >
+              <span>Selanjutnya</span>
+              <span>➡️</span>
+            </button>
+
+            <button
+              id="btnFinishPrompt"
+              type="button"
+              class="hidden px-5 sm:px-6 py-3 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center gap-1.5"
+            >
+              <span>✅ Selesai &amp; Lihat Nilai</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right / Question Number Navigator (4 cols) -->
+        <aside class="lg:col-span-4 bg-white rounded-3xl shadow-md border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-slate-800 text-sm sm:text-base">Peta Nomor Soal</h3>
+            <span class="text-xs text-slate-500">Klik nomor</span>
+          </div>
+
+          <!-- Legend -->
+          <div class="grid grid-cols-2 gap-2 text-xs text-slate-600 bg-slate-50 p-2.5 rounded-xl">
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-teal-600 inline-block shrink-0"></span> Aktif
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-emerald-600 inline-block shrink-0"></span> Sudah Dijawab
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block shrink-0"></span> Ragu-Ragu
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="w-3.5 h-3.5 rounded bg-slate-200 inline-block shrink-0"></span> Belum Dijawab
+            </div>
+          </div>
+
+          <!-- Grid Buttons -->
+          <div id="questionGrid" class="grid grid-cols-5 sm:grid-cols-10 lg:grid-cols-5 gap-2 max-h-[320px] overflow-y-auto pr-0.5"></div>
+
+          <!-- Submit Early Button -->
+          <div class="pt-3 border-t border-slate-100">
+            <button
+              id="btnOpenConfirmModal"
+              type="button"
+              class="w-full py-3 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow transition flex items-center justify-center gap-2"
+            >
+              <span>🏁 Selesai &amp; Lihat Nilai</span>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== CONFIRMATION MODAL ==================== -->
+    <div id="confirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+      <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl space-y-4 border border-slate-100">
+        <div class="w-14 h-14 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-3xl mx-auto">
+          🌿
+        </div>
+        <h3 class="text-xl font-extrabold text-center text-slate-900">Selesaikan Kuis Sekarang?</h3>
+        <p id="confirmModalMessage" class="text-sm text-slate-600 text-center leading-relaxed">
+          Pastikan semua soal sudah kamu periksa dengan teliti sebelum melihat hasil nilai.
+        </p>
+        <div class="grid grid-cols-2 gap-3 pt-2">
+          <button
+            id="btnCancelSubmit"
+            type="button"
+            class="py-3 px-4 rounded-xl border-2 border-slate-200 hover:bg-slate-50 font-bold text-slate-700 text-sm transition"
+          >
+            Periksa Lagi
+          </button>
+          <button
+            id="btnConfirmSubmit"
+            type="button"
+            class="py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 font-extrabold text-white text-sm shadow transition"
+          >
+            Ya, Lihat Nilai!
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 3: RESULTS & REVIEW ==================== -->
+    <section id="resultScreen" class="hidden space-y-6">
+      <!-- Score Summary Card -->
+      <div class="bg-white rounded-3xl shadow-lg border border-emerald-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-600 p-6 sm:p-8 text-white text-center space-y-2">
+          <div id="predicateEmoji" class="text-5xl mb-1">🏆</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Hasil Quiz IPAS</h2>
+          <p id="resultStudentIdentity" class="text-emerald-100 font-semibold text-sm sm:text-base">
+            Nama Siswa • No. Absen: -
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-6">
+          <!-- Big Score Display -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+            <div class="sm:col-span-1 bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-2xl p-5 text-center">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-1">Nilai Akhir (Skala 100)</div>
+              <div id="finalGradeValue" class="text-5xl font-extrabold text-emerald-700">100</div>
+              <div id="rawScoreSubtitle" class="text-xs font-bold text-slate-600 mt-1.5">Skor Mentah: 60 / 60</div>
+            </div>
+
+            <div class="sm:col-span-2 space-y-3">
+              <div id="predicateBanner" class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                <div id="predicateTitle" class="font-extrabold text-emerald-900 text-base sm:text-lg">
+                  Predikat: Sangat Baik! ⭐⭐⭐⭐⭐
+                </div>
+                <p id="predicateDesc" class="text-xs sm:text-sm text-emerald-800 mt-0.5">
+                  Luar biasa! Kamu sudah menguasai materi sistem pencernaan, pernapasan, perjuangan pahlawan daerah, serta kearifan lokal &amp; kebhinekaan dengan sangat baik.
+                </p>
+              </div>
+
+              <!-- Section Breakdown -->
+              <div class="grid grid-cols-3 gap-2.5 text-center" id="sectionScoreBreakdown"></div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row gap-3 pt-2">
+            <button
+              id="btnCopyReport"
+              type="button"
+              class="flex-1 py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm sm:text-base shadow-md transition flex items-center justify-center gap-2"
+            >
+              <span>📋 Salin Laporan Nilai (Kirim ke WA Guru)</span>
+            </button>
+            <button
+              id="btnToggleReview"
+              type="button"
+              class="py-3.5 px-5 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-extrabold text-sm sm:text-base shadow-sm transition flex items-center justify-center gap-2"
+            >
+              <span>📖 Sembunyikan Pembahasan</span>
+            </button>
+            <button
+              id="btnRestartQuiz"
+              type="button"
+              class="py-3.5 px-5 rounded-2xl border-2 border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm sm:text-base transition flex items-center justify-center gap-2"
+            >
+              <span>🔄 Ulangi Kuis</span>
+            </button>
+          </div>
+
+          <!-- Copy Feedback Toast -->
+          <div id="copyFeedbackToast" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs sm:text-sm font-bold text-center">
+            ✅ Laporan nilai berhasil disalin! Silakan tempel (Paste) dan kirimkan ke WhatsApp Bapak/Ibu Guru.
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Answer Review -->
+      <div id="reviewWrapperCard" class="bg-white rounded-3xl shadow-md border border-slate-200 p-5 sm:p-7 space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">📖 Pembahasan Lengkap Tiap Nomor</h3>
+            <p class="text-xs sm:text-sm text-slate-500">Bandingkan jawabanmu dengan kunci jawaban untuk memperdalam pemahamanmu.</p>
+          </div>
+        </div>
+
+        <div id="reviewListContainer" class="space-y-4"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 py-6 text-center text-xs text-slate-500">
+    Quiz IPAS • Kelas VI
+  </footer>
+
+  <!-- Hidden textarea fallback for reliable clipboard copy in iframe -->
+  <textarea id="clipboardHelper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    // ==================== BANK SOAL LENGKAP IPAS KELAS VI (30 SOAL OBJEKTIF) ====================
+    const BASE_QUESTIONS = [
+      // ==================== BAGIAN A: PILIHAN GANDA BIASA (10 SOAL) ====================
+      {
+        origId: 1,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Sistem Pencernaan',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Perhatikan kegiatan yang dilakukan Dika saat makan berikut!</div>
+            <p class="indent-6">Dika mengambil nasi, mengunyahnya beberapa kali, kemudian langsung menelannya tanpa mengunyah sampai halus. Setelah itu, makanan bergerak menuju lambung.</p>
+          </div>
+        `,
+        prompt: 'Jika kebiasaan Dika berlangsung terus-menerus, alasan yang paling tepat mengapa kebiasaan tersebut kurang baik bagi kesehatan pencernaan adalah ....',
+        options: [
+          'kerongkongan tidak dapat menerima makanan yang telah dikunyah',
+          'lambung tidak dapat mencerna makanan yang berasal dari mulut',
+          'makanan yang kurang halus membuat proses pencernaan berikutnya bekerja lebih berat',
+          'usus besar tidak dapat menyerap air dari makanan'
+        ],
+        correctAnswer: 2,
+        explanation: 'Makanan yang tidak dikunyah hingga halus di mulut akan membuat lambung dan organ pencernaan berikutnya bekerja ekstra keras untuk melumatkan dan mencernanya.'
+      },
+      {
+        origId: 2,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Sistem Pencernaan',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Siti jarang mengonsumsi sayur dan buah. Ia juga sering minum air putih dalam jumlah sedikit. Beberapa hari kemudian, ia mengalami kesulitan buang air besar (sembelit).</p>
+          </div>
+        `,
+        prompt: 'Kesimpulan yang paling tepat untuk menjaga kesehatan pencernaan berdasarkan keadaan tersebut adalah ....',
+        options: [
+          'kurang serat dan air dapat memengaruhi pembentukan serta pengeluaran feses',
+          'kurang serat menyebabkan makanan tidak dapat melewati kerongkongan',
+          'kurang air menyebabkan lambung berhenti mencerna makanan',
+          'kurang buah menyebabkan usus halus tidak dapat menyerap semua makanan'
+        ],
+        correctAnswer: 0,
+        explanation: 'Serat dari sayur dan buah serta asupan air putih yang cukup berfungsi melunakkan feses di usus besar sehingga proses buang air besar menjadi lancar.'
+      },
+      {
+        origId: 3,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Zat Gizi & Sistem Pencernaan',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed space-y-1">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Perhatikan menu makan siang berikut!</div>
+            <p class="font-semibold text-slate-900">Nasi, ikan, sayur bayam, buah pepaya, dan air putih.</p>
+          </div>
+        `,
+        prompt: 'Menu tersebut dapat dikatakan cukup beragam dan baik untuk menjaga kesehatan pencernaan karena ....',
+        options: [
+          'hanya mengandung karbohidrat dan air',
+          'mengandung beberapa jenis zat gizi yang dibutuhkan tubuh',
+          'semua makanan tersebut merupakan sumber protein',
+          'makanan tersebut hanya berfungsi untuk membuat perut kenyang'
+        ],
+        correctAnswer: 1,
+        explanation: 'Menu tersebut lengkap mengandung karbohidrat (nasi), protein dan lemak (ikan), serat serta vitamin dan mineral (sayur bayam dan buah pepaya), serta air putih.'
+      },
+      {
+        origId: 4,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Sistem Pernapasan',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Sekolah Aulia berada di dekat jalan raya yang ramai. Beberapa siswa sering batuk ketika udara dipenuhi asap kendaraan bermotor.</p>
+          </div>
+        `,
+        prompt: 'Tindakan paling tepat yang dapat dilakukan sekolah untuk menjaga kesehatan pernapasan warga sekolah adalah ....',
+        options: [
+          'membakar sampah agar halaman bersih',
+          'membiarkan siswa bermain di dekat asap',
+          'menjaga kebersihan, menambah penghijauan, dan mengurangi paparan polusi',
+          'menutup seluruh ventilasi kelas sepanjang hari'
+        ],
+        correctAnswer: 2,
+        explanation: 'Menanam pohon/penghijauan membantu menyaring udara dan menghasilkan oksigen, sedangkan menjaga kebersihan dan meminimalkan paparan polusi melindungi saluran pernapasan warga sekolah.'
+      },
+      {
+        origId: 5,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Sistem Pernapasan',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Andi sering bermain gim hingga larut malam, jarang berolahraga, dan kurang memperhatikan kebersihan lingkungan.</p>
+          </div>
+        `,
+        prompt: 'Agar kesehatan tubuh dan sistem pernapasannya lebih terjaga, Andi sebaiknya ....',
+        options: [
+          'terus bermain hingga pagi',
+          'mengatur waktu istirahat, berolahraga, dan menjaga kebersihan',
+          'menghindari semua aktivitas fisik',
+          'menghabiskan waktu di tempat berdebu'
+        ],
+        correctAnswer: 1,
+        explanation: 'Istirahat cukup, olahraga teratur, dan lingkungan yang bersih menjaga daya tahan tubuh serta kebugaran organ pernapasan.'
+      },
+      {
+        origId: 6,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Perjuangan Pahlawan Daerah',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Perjuangan Sultan Hasanuddin melawan VOC memberikan pelajaran penting bagi masyarakat Sulawesi Selatan.</p>
+          </div>
+        `,
+        prompt: 'Dampak perjuangan tersebut bagi perkembangan masyarakat daerah setempat adalah ....',
+        options: [
+          'masyarakat melupakan sejarah daerahnya',
+          'rakyat semakin bergantung kepada penjajah',
+          'tumbuhnya semangat keberanian, persatuan, dan cinta tanah air',
+          'semua masalah daerah langsung terselesaikan'
+        ],
+        correctAnswer: 2,
+        explanation: 'Perjuangan gigih Sultan Hasanuddin menumbuhkan semangat keberanian, persatuan, dan kecintaan terhadap tanah air bagi masyarakat setempat.'
+      },
+      {
+        origId: 7,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Perjuangan Pahlawan Daerah',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: '',
+        prompt: 'Alasan seorang siswa untuk mempelajari kehidupan masyarakat daerah pada masa penjajahan dan perjuangan para pahlawan adalah ….',
+        options: [
+          'Untuk membuktikan bahwa bangsa pribumi tidak pernah mengalami kesulitan.',
+          'Untuk memahami sejarah daerah dan menghargai perjuangan pahlawan dalam memajukan daerah.',
+          'Agar kita bisa meniru sistem pemerintahan yang diterapkan penjajah.',
+          'Agar mampu membalas dendam kepada negara yang pernah menjajah bangsa kita.'
+        ],
+        correctAnswer: 1,
+        explanation: 'Mempelajari sejarah daerah bertujuan agar generasi penerus memahami perjalanan bangsanya dan menghargai serta meneladani jasa para pahlawan.'
+      },
+      {
+        origId: 8,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Meneladani Sikap Pahlawan',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: '',
+        prompt: 'Berdasarkan kisah perjuangan Bung Hatta dalam memajukan pendidikan dan perekonomian rakyat, bentuk meneladani sikap pahlawan yang paling tepat diterapkan oleh siswa sekolah dasar saat ini adalah ....',
+        options: [
+          'memusuhi teman kelas yang berbeda pandangan pendapat',
+          'tekun membaca buku, rajin belajar, serta menggunakan kemampuan diri untuk kemajuan bersama',
+          'menolak aturan sekolah sebagai bentuk protes dan perjuangan',
+          'membeli semua barang buatan luar negeri untuk menunjukkan kekayaan'
+        ],
+        correctAnswer: 1,
+        explanation: 'Bung Hatta dikenal sangat gemar membaca dan berjuang demi kecerdasan serta kesejahteraan rakyat, sehingga siswa dapat meneladaninya dengan tekun belajar dan berkontribusi untuk kebaikan bersama.'
+      },
+      {
+        origId: 9,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Filosofi Kearifan Lokal',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Di Sulawesi Selatan, masyarakat Suku Bugis memiliki tradisi Mappalette Bola, yaitu memindahkan rumah panggung secara utuh dari satu lokasi ke lokasi lain. Kegiatan ini dipimpin oleh ketua adat dan melibatkan puluhan warga yang mengangkat rumah secara bersama-sama, sementara kaum perempuan menyiapkan hidangan khas seperti sup saudara dan olahan ikan bandeng.</p>
+          </div>
+        `,
+        prompt: 'Nilai filosofis utama yang tercermin dari tradisi tersebut adalah ....',
+        options: [
+          'persaingan antarwarga untuk menunjukkan kekuatan fisik',
+          'gotong royong, kebersamaan, dan pembagian peran yang harmonis',
+          'kewajiban membangun rumah baru setiap tahun sebagai simbol kemakmuran',
+          'pembatasan peran perempuan hanya di dalam rumah tangga'
+        ],
+        correctAnswer: 1,
+        explanation: 'Tradisi Mappalette Bola mencerminkan nilai gotong royong, solidaritas kebersamaan, serta pembagian peran sosial yang harmonis antara laki-laki dan perempuan.'
+      },
+      {
+        origId: 10,
+        section: 'A',
+        sectionLabel: 'Bagian A • Pilihan Ganda Biasa',
+        topic: 'Kebhinekaan dalam Keberagaman Budaya',
+        type: 'single',
+        maxPoints: 1,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Di kelas VI SD Nusantara, hadir seorang murid pindahan bernama Mia yang berasal dari luar pulau. Saat memperkenalkan diri, beberapa teman menertawakan logat bicara Mia yang terdengar berbeda. Mia pun menjadi murung dan enggan berbicara dengan teman-temannya.</p>
+          </div>
+        `,
+        prompt: 'Jika kamu menjadi teman sekelas Mia, tindakan reflektif paling tepat yang harus kamu lakukan untuk memperkuat kebhinekaan adalah ....',
+        options: [
+          'meminta Mia segera berlatih menghilangkan logat aslinya agar tidak ditertawakan lagi',
+          'diam saja karena merasa masalah tersebut merupakan urusan pribadi Mia dan teman yang mengejek',
+          'menegur teman yang mengejek dengan santun, lalu mengajak Mia mengobrol dan berteman tanpa membeda-bedakan',
+          'menyarankan guru agar Mia dipindahkan ke kelas lain yang muridnya berasal dari daerah yang sama'
+        ],
+        correctAnswer: 2,
+        explanation: 'Menegur perilaku mengejek dengan santun serta merangkul teman dari daerah lain tanpa membeda-bedakan wujud nyata menghargai keberagaman (kebhinekaan).'
+      },
+
+      // ==================== BAGIAN B: PILIHAN GANDA KOMPLEKS / MCMA (10 SOAL) ====================
+      {
+        origId: 11,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Sistem Pencernaan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Perhatikan kebiasaan berikut!</div>
+          </div>
+        `,
+        prompt: 'Kebiasaan sehari-hari yang mendukung kesehatan sistem pencernaan manusia adalah ....',
+        options: [
+          'Mengonsumsi makanan yang mengandung serat (sayur dan buah).',
+          'Minum air putih yang 1 gelas setiap hari.',
+          'Mengunyah makanan sampai cukup halus sebelum ditelan.'
+        ],
+        correctAnswers: [0, 2],
+        explanation: 'Mengonsumsi makanan berserat dan mengunyah makanan hingga halus membantu kelancaran proses pencernaan, sedangkan minum air putih hanya 1 gelas per hari terlalu sedikit.'
+      },
+      {
+        origId: 12,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Sistem Pencernaan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Ani sering mengalami kesulitan buang air besar (konstipasi/sembelit) dan perut terasa kembung karena pola makannya didominasi nasi putih, daging tanpa sayur, fast food, gorengan, serta minum air putih hanya 2 gelas/hari.</p>
+          </div>
+        `,
+        prompt: 'Jika Ani ingin menyusun cara memperbaiki kesehatan sistem pencernaannya, maka tindakan yang harus dilakukan Ani adalah ....',
+        options: [
+          'Menghilangkan seluruh kandungan lemak dalam menu makanannya.',
+          'Meningkatkan asupan sayur, buah, dan minum air putih minimal 8 gelas sehari.',
+          'Mengonsumsi makanan tinggi serat dari buah dan sayur untuk melancarkan gerakan peristaltik di usus besar.'
+        ],
+        correctAnswers: [1, 2],
+        explanation: 'Sembelit diatasi dengan memperbanyak asupan serat (buah dan sayur) serta mencukupi kebutuhan cairan sekitar 8 gelas sehari untuk melancarkan gerakan peristaltik usus besar.'
+      },
+      {
+        origId: 13,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Sistem Pernapasan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Setelah beraktivitas di luar ruangan yang penuh debu, Fajar menyusun rencana untuk menjaga kesehatan sistem pernapasannya.</p>
+          </div>
+        `,
+        prompt: 'Tindakan yang tepat dilakukan Fajar adalah ....',
+        options: [
+          'Mengurangi paparan debu dan polusi udara.',
+          'Menjaga kebersihan diri dan lingkungan.',
+          'Membakar sampah di halaman rumah.'
+        ],
+        correctAnswers: [0, 1],
+        explanation: 'Mengurangi paparan debu/polusi dan menjaga kebersihan diri serta lingkungan melindungi saluran napas, sedangkan membakar sampah justru menambah polusi asap.'
+      },
+      {
+        origId: 14,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Faktor Gangguan Pernapasan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: '',
+        prompt: 'Dua faktor luar (lingkungan/perilaku) yang harus dihindari karena dapat menyebabkan timbulnya gangguan pernapasan pada manusia adalah ....',
+        options: [
+          'Paparan polusi udara dan asap kendaraan.',
+          'Gaya hidup tidak sehat seperti merokok.',
+          'Faktor genetik/keturunan dari orang tua.'
+        ],
+        correctAnswers: [0, 1],
+        explanation: 'Polusi udara/asap kendaraan dan kebiasaan merokok merupakan faktor luar (lingkungan dan perilaku), sedangkan faktor genetik merupakan faktor bawaan dari dalam tubuh.'
+      },
+      {
+        origId: 15,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Gaya Hidup Sehat & Pernapasan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: '',
+        prompt: 'Manfaat nyata yang diperoleh tubuh dari menerapkan gaya hidup sehat berolahraga secara teratur untuk kesehatan sistem pernapasan adalah ....',
+        options: [
+          'Pernapasan menjadi lebih lancar dan tidak mudah lelah.',
+          'Menyebabkan saluran pernapasan mudah menyempit saat beraktivitas.',
+          'Terhindar dari penyakit pernapasan dan kualitas hidup meningkat.'
+        ],
+        correctAnswers: [0, 2],
+        explanation: 'Olahraga teratur melatih kapasitas paru-paru sehingga pernapasan lebih lancar, daya tahan meningkat, dan terhindar dari berbagai gangguan pernapasan.'
+      },
+      {
+        origId: 16,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Perjuangan Ki Hadjar Dewantara',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed space-y-1">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Perhatikan cerita berikut!</div>
+            <p class="indent-6">Pada masa penjajahan, banyak masyarakat pribumi mengalami kesulitan mendapatkan pendidikan. Ki Hadjar Dewantara berjuang mendirikan Taman Siswa agar rakyat Indonesia memiliki kesempatan untuk belajar.</p>
+          </div>
+        `,
+        prompt: 'Berdasarkan cerita tersebut, dampak perjuangan Ki Hadjar Dewantara terhadap perkembangan masyarakat adalah ....',
+        options: [
+          'Pendidikan dapat membantu mencerdaskan kehidupan bangsa.',
+          'Taman Siswa didirikan untuk membantu penjajah menguasai rakyat.',
+          'Rakyat Indonesia memperoleh kesempatan dan hak pendidikan yang lebih merata.'
+        ],
+        correctAnswers: [0, 2],
+        explanation: 'Pendirian Taman Siswa memperluas kesempatan belajar bagi rakyat pribumi dan mendorong terwujudnya masyarakat yang cerdas.'
+      },
+      {
+        origId: 17,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Pahlawan Nasional Sulawesi Selatan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: '',
+        prompt: 'Selain Sultan Hasanuddin, pahlawan nasional yang berjuang mempertahankan tanah air dan berasal dari wilayah Sulawesi Selatan adalah ....',
+        options: [
+          'Pong Tiku',
+          'Andi Djemma',
+          'Pangeran Antasari'
+        ],
+        correctAnswers: [0, 1],
+        explanation: 'Pong Tiku (dari Tana Toraja) dan Andi Djemma (dari Luwu) adalah pahlawan nasional dari Sulawesi Selatan, sedangkan Pangeran Antasari berasal dari Kalimantan Selatan.'
+      },
+      {
+        origId: 18,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Nilai Filosofis Kearifan Lokal',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed space-y-1.5">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-teal-800">Perhatikan dua informasi kearifan lokal berikut!</div>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>Tradisi Mane’e (Sulawesi Utara):</strong> Masyarakat menangkap ikan secara bersama-sama menggunakan tali janur kelapa pada waktu yang ditentukan adat, lalu hasil tangkapan dibagikan secara merata kepada seluruh warga.</li>
+              <li><strong>Tradisi Sasi Laut (Maluku):</strong> Aturan adat yang melarang warga mengambil hasil laut tertentu dalam jangka waktu tertentu hingga sumber daya laut pulih kembali.</li>
+            </ul>
+          </div>
+        `,
+        prompt: 'Berdasarkan kedua informasi tersebut, kesamaan nilai filosofis yang dimiliki oleh kedua kearifan lokal tersebut adalah ....',
+        options: [
+          'Menjaga kelestarian lingkungan dan keberlanjutan ekosistem laut.',
+          'Mengutamakan kepentingan bersama dan kebersamaan warga di atas kepentingan pribadi.',
+          'Mewajibkan masyarakat menjual seluruh hasil laut ke luar daerah.'
+        ],
+        correctAnswers: [0, 1],
+        explanation: 'Baik Tradisi Mane\'e maupun Sasi Laut sama-sama bertujuan menjaga kelestarian sumber daya laut sekaligus mengutamakan kebersamaan dan kesejahteraan warga bersama.'
+      },
+      {
+        origId: 19,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Refleksi Pantangan Adat & Kearifan Lokal',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Dalam kehidupan bermasyarakat, sering kita jumpai pantangan adat dari orang tua zaman dahulu, misalnya larangan: "Anak-anak tidak boleh bermain di luar rumah menjelang waktu magrib karena banyak makhluk halus berkeliaran."</p>
+          </div>
+        `,
+        prompt: 'Jika kita merefleksikan filosofi di balik larangan tersebut secara bijak di masa kini, makna kebaikan yang sebenarnya ingin disampaikan oleh leluhur adalah ....',
+        options: [
+          'Mengingatkan anak-anak untuk segera pulang guna membersihkan diri, beribadah, dan berkumpul bersama keluarga.',
+          'Menjaga keselamatan anak-anak karena hari mulai gelap sehingga jarak pandang berkurang dan berisiko kecelakaan.',
+          'Melarang anak-anak bersosialisasi dan bermain permainan tradisional dengan teman sebaya.'
+        ],
+        correctAnswers: [0, 1],
+        explanation: 'Pantangan keluar saat magrib memiliki nilai bijak untuk menjaga keselamatan anak di waktu gelap serta membiasakan disiplin beribadah dan berkumpul dengan keluarga.'
+      },
+      {
+        origId: 20,
+        section: 'B',
+        sectionLabel: 'Bagian B • Pilihan Ganda Kompleks (MCMA)',
+        topic: 'Pelestarian Budaya & Kebhinekaan',
+        type: 'mcma',
+        maxPoints: 2,
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">SD Merdeka mengadakan program "Ayo, Berbahasa Daerah" setiap hari Jumat untuk melestarikan bahasa lokal. Namun, beberapa murid pindahan dari luar daerah merasa kesulitan dan kebingungan saat teman-temannya berbicara menggunakan bahasa daerah.</p>
+          </div>
+        `,
+        prompt: 'Tindakan yang dapat dilakukan oleh warga sekolah untuk menjalankan program pelestarian budaya tersebut sekaligus tetap menjaga nilai kebhinekaan adalah ....',
+        options: [
+          'Tetap menggunakan bahasa Indonesia ketika berkomunikasi langsung dengan teman yang belum paham bahasa daerah.',
+          'Membuat kamus mini bergambar berisi kosakata bahasa daerah dan artinya di majalah dinding kelas.',
+          'Mewajibkan murid pendatang fasih berbahasa daerah dalam satu minggu atau dikenai sanksi.'
+        ],
+        correctAnswers: [0, 1],
+        explanation: 'Menggunakan bahasa Indonesia sebagai bahasa pemersatu saat berbicara dengan teman pendatang dan menyediakan kamus mini bergambar membantu pelestarian bahasa daerah secara inklusif.'
+      },
+
+      // ==================== BAGIAN C: PILIHAN GANDA KATEGORI (10 SOAL) ====================
+      {
+        origId: 21,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Fungsi Organ & Kesehatan Pencernaan',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['S', 'TS'],
+        headerTitles: ['S', 'TS'],
+        stimulusHtml: `
+          <div class="bg-emerald-50/80 border-l-4 border-emerald-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed space-y-1">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-800">Perhatikan kebiasaan harian Rina berikut!</div>
+            <p class="indent-6">Rina selalu makan secara teratur, rajin mengonsumsi sayur dan buah, minum air putih yang cukup, menjaga kebersihan makanan sebelum dikonsumsi, serta aktif berolahraga.</p>
+          </div>
+        `,
+        prompt: 'Berdasarkan analisis fungsi organ pencernaan, tentukan pernyataan mengenai dampak kebiasaan Rina berikut yang Sesuai (S) atau Tidak Sesuai (TS)!',
+        statements: [
+          'Kebiasaan makan secara teratur membantu Rina mencegah penyakit maag karena mencegah peningkatan asam lambung saat perut kosong.',
+          'Menjaga kebersihan makanan hanya berdampak pada kesehatan gigi dan mulut, tetapi tidak berpengaruh terhadap risiko terjadinya diare.',
+          'Asupan sayur, buah, dan air putih yang cukup akan membantu melunakkan konsistensi feses di usus besar sehingga Rina terhindar dari sembelit.'
+        ],
+        correctAnswers: ['S', 'TS', 'S'],
+        explanation: 'Makan teratur mencegah iritasi asam lambung (maag); kebersihan makanan sangat berpengaruh mencegah infeksi bakteri penyebab diare; serta serat dan air melancarkan pembuangan feses.'
+      },
+      {
+        origId: 22,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Menjaga Kesehatan Sistem Pencernaan',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['B', 'S'],
+        headerTitles: ['B', 'S'],
+        stimulusHtml: '',
+        prompt: 'Tentukan Benar (B) atau Salah (S) pada pernyataan mengenai cara menjaga kesehatan sistem pencernaan berikut!',
+        statements: [
+          'Gastritis (maag) terjadi karena peradangan pada lapisan dinding lambung yang dapat dicegah dengan pola makan teratur dan mengelola stres.',
+          'Mengunyah makanan secara terburu-buru hingga masih kasar membantu kerja lambung menjadi lebih ringan sehingga terhindar dari penyakit pencernaan.',
+          'Penyakit sembelit (konstipasi) dapat dicegah dengan memperbanyak konsumsi makanan kaya serat seperti buah, sayuran, dan cukup minum air putih.'
+        ],
+        correctAnswers: ['B', 'S', 'B'],
+        explanation: 'Gastritis dicegah dengan makan teratur dan kelola stres; mengunyah terburu-buru justru memberatkan kerja lambung; serat dan air mencegah sembelit.'
+      },
+      {
+        origId: 23,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: '6 Zat Gizi Utama',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['B', 'S'],
+        headerTitles: ['B', 'S'],
+        stimulusHtml: '',
+        prompt: 'Tentukan pernyataan tentang 6 Zat Gizi Utama untuk menjaga kesehatan tubuh dan pencernaan berikut yang Benar (B) dan Salah (S)!',
+        statements: [
+          'Mengonsumsi telur, ikan, dan tempe membantu proses pertumbuhan serta perbaikan sel-sel tubuh yang rusak karena merupakan sumber protein.',
+          'Selain sebagai cadangan energi dan pelindung organ tubuh, lemak berfungsi membantu penyerapan vitamin A, D, E, dan K.',
+          'Air putih hanya berfungsi mengatur suhu tubuh namun tidak berperan dalam proses pencernaan maupun pengangkutan zat gizi.'
+        ],
+        correctAnswers: ['B', 'B', 'S'],
+        explanation: 'Protein membangun dan memperbaiki sel tubuh; lemak melarutkan vitamin A, D, E, dan K; sedangkan air berperan penting dalam pencernaan, pelarut, dan pengangkutan zat gizi.'
+      },
+      {
+        origId: 24,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Menjaga Kesehatan Sistem Pernapasan',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['S', 'TS'],
+        headerTitles: ['S', 'TS'],
+        stimulusHtml: '',
+        prompt: 'Tentukan apakah tindakan dalam setiap cerita berikut Sesuai (S) atau Tidak Sesuai (TS) dengan cara menjaga kesehatan sistem pernapasan!',
+        statements: [
+          'Lani berolahraga secara teratur sesuai kemampuan tubuhnya untuk menjaga kebugaran paru-paru.',
+          'Doni mencoba merokok karena diajak teman-temannya saat pulang sekolah.',
+          'Ketika kualitas udara buruk, warga mengurangi aktivitas berat di luar ruangan dan memakai masker pelindung.'
+        ],
+        correctAnswers: ['S', 'TS', 'S'],
+        explanation: 'Olahraga teratur dan memakai masker saat udara kotor menjaga kesehatan pernapasan, sedangkan merokok merusak organ pernapasan.'
+      },
+      {
+        origId: 25,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Pencegahan Gangguan Pernapasan',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['S', 'TS'],
+        headerTitles: ['S', 'TS'],
+        stimulusHtml: '',
+        prompt: 'Tentukan perilaku yang Sesuai (S) atau Tidak Sesuai (TS) dengan upaya pencegahan gangguan pernapasan!',
+        statements: [
+          'Membakar sampah di pekarangan rumah dapat membersihkan lingkungan tanpa polusi.',
+          'Memakai masker saat berada di lingkungan berasap dan berdebu melindungi saluran pernapasan.',
+          'Menanam dan merawat pohon dapat membantu menjaga ketersediaan udara bersih.'
+        ],
+        correctAnswers: ['TS', 'S', 'S'],
+        explanation: 'Membakar sampah menghasilkan asap berbahaya yang mencemari udara, sedangkan memakai masker dan menanam pohon membantu menjaga kesehatan pernapasan.'
+      },
+      {
+        origId: 26,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Semboyan & Jasa Pahlawan Nasional',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['S', 'TS'],
+        headerTitles: ['S', 'TS'],
+        stimulusHtml: '',
+        prompt: 'Analisislah pernyataan mengenai semboyan dan dampak jasa pahlawan terhadap pelayanan masyarakat daerah berikut, lalu tentukan Sesuai (S) atau Tidak Sesuai (TS)!',
+        statements: [
+          'Makna semboyan Tut Wuri Handayani adalah seorang pemimpin atau guru harus memberikan dukungan dan motivasi kepada murid-muridnya.',
+          'Semboyan Tut Wuri Handayani dicetuskan oleh Bapak Ki Hadjar Dewantara.',
+          'Kita bisa menikmati layanan kesehatan di Puskesmas saat ini berkat perjuangan dan gagasan dari Bapak Johannes Leimena.'
+        ],
+        correctAnswers: ['S', 'S', 'S'],
+        explanation: 'Ketiga pernyataan tersebut sesuai: Ki Hadjar Dewantara mencetuskan semboyan Tut Wuri Handayani, dan dr. Johannes Leimena menggagas konsep pelayanan kesehatan terpadu yang menjadi cikal bakal Puskesmas.'
+      },
+      {
+        origId: 27,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Peran & Dampak Perjuangan Pahlawan',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['S', 'TS'],
+        headerTitles: ['S', 'TS'],
+        stimulusHtml: '',
+        prompt: 'Analisislah Sesuai (S) atau Tidak Sesuai (TS) pernyataan berikut dengan peran dan dampak perjuangan para pahlawan!',
+        statements: [
+          'Bung Hatta mendapat gelar Bapak Koperasi Indonesia karena gagasannya memajukan perekonomian rakyat.',
+          'Puskesmas didirikan agar warga masyarakat di daerah dapat mengakses pelayanan kesehatan dengan mudah dan dekat rumah.',
+          'Filosofi Ki Hadjar Dewantara menegaskan bahwa pendidikan harus membatasi perkembangan individu siswa.'
+        ],
+        correctAnswers: ['S', 'S', 'TS'],
+        explanation: 'Bung Hatta adalah Bapak Koperasi Indonesia dan Puskesmas mempermudah layanan kesehatan warga, sedangkan filosofi Ki Hadjar Dewantara justru memerdekakan dan mengembangkan potensi siswa sesuai kodratnya.'
+      },
+      {
+        origId: 28,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Konsep Budaya, Tradisi & Kearifan Lokal',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['B', 'S'],
+        headerTitles: ['B', 'S'],
+        stimulusHtml: '',
+        prompt: 'Perhatikan pernyataan-pernyataan mengenai konsep dasar budaya, tradisi, dan filosofi kearifan lokal berikut. Tentukan apakah setiap pernyataan tersebut Benar (B) atau Salah (S)!',
+        statements: [
+          'Budaya mencakup cara hidup sekelompok orang, meliputi nilai, norma, kepercayaan, adat istiadat, dan bahasa yang diwariskan antargenerasi.',
+          'Filosofi dalam kearifan lokal berarti aturan tertulis dari pemerintah pusat yang wajib dihafal oleh seluruh penduduk desa.',
+          'Tradisi diwariskan dari generasi ke generasi melalui cerita lisan, praktik langsung dalam kehidupan sehari-hari, serta keteladanan.'
+        ],
+        correctAnswers: ['B', 'S', 'B'],
+        explanation: 'Budaya dan tradisi merupakan warisan nilai serta praktik hidup masyarakat antargenerasi, sedangkan filosofi kearifan lokal adalah pandangan hidup/nilai luhur masyarakat setempat, bukan aturan tertulis pemerintah pusat.'
+      },
+      {
+        origId: 29,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Sikap Mendukung Kebhinekaan',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['S', 'TS'],
+        headerTitles: ['S', 'TS'],
+        stimulusHtml: `
+          <div class="bg-teal-50/80 border-l-4 border-teal-600 rounded-r-2xl p-4 text-sm sm:text-base text-slate-700 leading-relaxed">
+            <p class="indent-6">Di sebuah sekolah yang muridnya berasal dari berbagai suku dan daerah, terjadi berbagai respons dalam pergaulan sehari-hari.</p>
+          </div>
+        `,
+        prompt: 'Klasifikasikan setiap perilaku murid berikut Sesuai (S) atau Tidak Sesuai (TS) dalam hal mendukung kebhinekaan!',
+        statements: [
+          'Antusias mencicipi dan memuji kelezatan makanan khas daerah yang dibawa teman saat acara pentas budaya.',
+          'Hanya mau berkelompok dan bermain dengan teman yang memiliki kesamaan suku dan bahasa daerah saja.',
+          'Mempelajari tarian tradisional dari daerah lain untuk ditampilkan bersama dalam peringatan Hari Kemerdekaan.'
+        ],
+        correctAnswers: ['S', 'TS', 'S'],
+        explanation: 'Menghargai makanan khas dan mempelajari tarian daerah lain memperkuat persatuan dalam keberagaman, sedangkan memilih-milih teman berdasarkan suku bertentangan dengan semangat kebhinekaan.'
+      },
+      {
+        origId: 30,
+        section: 'C',
+        sectionLabel: 'Bagian C • Pilihan Ganda Kategori',
+        topic: 'Sejarah Toleransi & Bhinneka Tunggal Ika',
+        type: 'category',
+        maxPoints: 3,
+        headers: ['B', 'S'],
+        headerTitles: ['B', 'S'],
+        stimulusHtml: '',
+        prompt: 'Perhatikan pernyataan mengenai sejarah toleransi pada masa Kerajaan Mataram Kuno berikut. Tentukan apakah pernyataan tersebut Benar (B) atau Salah (S)!',
+        statements: [
+          'Dinasti Sanjaya dan Dinasti Syailendra memiliki latar belakang agama yang berbeda, yaitu Hindu dan Buddha.',
+          'Candi Plaosan merupakan bukti nyata bahwa perbedaan agama di masa lalu selalu memicu peperangan yang menghancurkan budaya.',
+          'Semboyan Bhinneka Tunggal Ika selaras dengan semangat akulturasi dan persatuan yang diwariskan oleh leluhur bangsa Indonesia.'
+        ],
+        correctAnswers: ['B', 'S', 'B'],
+        explanation: 'Dinasti Sanjaya (Hindu) dan Syailendra (Buddha) hidup berdampingan secara harmonis, dibuktikan dengan berdirinya Candi Plaosan sebagai simbol kerukunan dan akulturasi budaya.'
+      }
+    ];
+
+    // ==================== FISHER-YATES DYNAMIC SHUFFLER ====================
+    function fisherYatesShuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildShuffledSessionQuestions(mode) {
+      const sectionsToUse = mode === 'all' ? ['A', 'B', 'C'] : [mode];
+      let sessionList = [];
+
+      sectionsToUse.forEach(sec => {
+        const secQuestions = BASE_QUESTIONS.filter(q => q.section === sec);
+        const shuffledSecQuestions = fisherYatesShuffle(secQuestions);
+        sessionList = sessionList.concat(shuffledSecQuestions);
+      });
+
+      return sessionList.map((rawQ, idx) => {
+        const displayNumber = idx + 1;
+
+        if (rawQ.type === 'single') {
+          const indexedOptions = rawQ.options.map((text, optIdx) => ({
+            text,
+            isCorrect: optIdx === rawQ.correctAnswer
+          }));
+          const shuffledOptions = fisherYatesShuffle(indexedOptions);
+          const newCorrectIdx = shuffledOptions.findIndex(item => item.isCorrect);
+
+          return {
+            ...rawQ,
+            sessionId: displayNumber,
+            options: shuffledOptions.map(item => item.text),
+            correctAnswer: newCorrectIdx
+          };
+        }
+
+        if (rawQ.type === 'mcma') {
+          const indexedOptions = rawQ.options.map((text, optIdx) => ({
+            text,
+            isCorrect: rawQ.correctAnswers.includes(optIdx)
+          }));
+          const shuffledOptions = fisherYatesShuffle(indexedOptions);
+          const newCorrectIndices = [];
+          shuffledOptions.forEach((item, newIdx) => {
+            if (item.isCorrect) newCorrectIndices.push(newIdx);
+          });
+
+          return {
+            ...rawQ,
+            sessionId: displayNumber,
+            options: shuffledOptions.map(item => item.text),
+            correctAnswers: newCorrectIndices
+          };
+        }
+
+        return {
+          ...rawQ,
+          sessionId: displayNumber
+        };
+      });
+    }
+
+    // ==================== APPLICATION STATE ====================
+    let state = {
+      studentName: '',
+      studentAbsen: '',
+      mode: 'all',
+      activeQuestions: [],
+      currentIndex: 0,
+      userAnswers: {},
+      doubtFlags: {},
+      elapsedSeconds: 0,
+      timerInterval: null,
+      lastReportText: '',
+      reviewVisible: true
+    };
+
+    // ==================== DOM ELEMENTS ====================
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const headerQuizMeta = document.getElementById('headerQuizMeta');
+    const headerStudentBadge = document.getElementById('headerStudentBadge');
+    const headerTimer = document.getElementById('headerTimer');
+
+    const studentNameInput = document.getElementById('studentName');
+    const studentAbsenInput = document.getElementById('studentAbsen');
+    const formErrorBox = document.getElementById('formErrorBox');
+    const formErrorText = document.getElementById('formErrorText');
+
+    // Mode card styling listener
+    document.querySelectorAll('input[name="quizMode"]').forEach(radio => {
+      radio.addEventListener('change', (e) => {
+        document.querySelectorAll('.mode-option').forEach(card => {
+          card.classList.remove('border-emerald-600', 'bg-emerald-50/70');
+          card.classList.add('border-slate-200', 'bg-white');
+        });
+        const selectedCard = e.target.closest('.mode-option');
+        selectedCard.classList.remove('border-slate-200', 'bg-white');
+        selectedCard.classList.add('border-emerald-600', 'bg-emerald-50/70');
+      });
+    });
+
+    // ==================== TIMER FUNCTIONS ====================
+    function formatTime(totalSec) {
+      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const secs = String(totalSec % 60).padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      state.elapsedSeconds = 0;
+      headerTimer.textContent = `⏱️ 00:00`;
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        headerTimer.textContent = `⏱️ ${formatTime(state.elapsedSeconds)}`;
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    // ==================== START QUIZ ====================
+    document.getElementById('btnStartQuiz').addEventListener('click', () => {
+      const nameVal = studentNameInput.value.trim();
+      const absenVal = studentAbsenInput.value.trim();
+
+      if (!nameVal || !absenVal) {
+        formErrorText.textContent = !nameVal && !absenVal
+          ? 'Silakan isi Nama Lengkap dan Nomor Urut Absen terlebih dahulu!'
+          : !nameVal
+          ? 'Nama Lengkap Siswa wajib diisi sebelum memulai kuis!'
+          : 'Nomor Urut Absen wajib diisi sebelum memulai kuis!';
+        formErrorBox.classList.remove('hidden');
+        return;
+      }
+
+      formErrorBox.classList.add('hidden');
+      const selectedMode = document.querySelector('input[name="quizMode"]:checked').value;
+
+      state.studentName = nameVal;
+      state.studentAbsen = absenVal;
+      state.mode = selectedMode;
+      state.activeQuestions = buildShuffledSessionQuestions(selectedMode);
+      state.currentIndex = 0;
+      state.userAnswers = {};
+      state.doubtFlags = {};
+
+      headerStudentBadge.textContent = `👤 ${state.studentName} (Absen ${state.studentAbsen})`;
+      headerQuizMeta.classList.remove('hidden');
+      startTimer();
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+
+      renderQuestion();
+      renderGrid();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // ==================== HELPER: CHECK IF ANSWERED ====================
+    function isQuestionAnswered(question) {
+      const ans = state.userAnswers[question.sessionId];
+      if (question.type === 'single') {
+        return typeof ans === 'number';
+      }
+      if (question.type === 'mcma') {
+        return Array.isArray(ans) && ans.length > 0;
+      }
+      if (question.type === 'category') {
+        return Array.isArray(ans) && ans.length === 3 && ans.every(v => v !== null && v !== undefined);
+      }
+      return false;
+    }
+
+    function countAnswered() {
+      return state.activeQuestions.filter(q => isQuestionAnswered(q)).length;
+    }
+
+    // ==================== DOUBT ("RAGU-RAGU") TOGGLE ====================
+    document.getElementById('btnToggleDoubt').addEventListener('click', () => {
+      const q = state.activeQuestions[state.currentIndex];
+      state.doubtFlags[q.sessionId] = !state.doubtFlags[q.sessionId];
+      updateDoubtButtonUI(q.sessionId);
+      renderGrid();
+    });
+
+    function updateDoubtButtonUI(sessionId) {
+      const btn = document.getElementById('btnToggleDoubt');
+      const txt = document.getElementById('doubtBtnText');
+      if (state.doubtFlags[sessionId]) {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 bg-amber-400 border-amber-500 text-slate-900 shadow-2xs';
+        txt.textContent = 'Ragu-Ragu (Aktif)';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition flex items-center gap-1.5 bg-white border-amber-300 text-amber-800 hover:bg-amber-50';
+        txt.textContent = 'Tandai Ragu-Ragu';
+      }
+    }
+
+    // ==================== RENDER QUESTION ====================
+    function renderQuestion() {
+      const q = state.activeQuestions[state.currentIndex];
+      const total = state.activeQuestions.length;
+      const answeredCount = countAnswered();
+
+      document.getElementById('questionSectionBadge').textContent = q.sectionLabel;
+      document.getElementById('questionTopicBadge').textContent = q.topic;
+      document.getElementById('answeredCountText').textContent = answeredCount;
+      document.getElementById('totalQuestionsText').textContent = total;
+      document.getElementById('currentNumberLabel').textContent = `${q.sessionId} dari ${total}`;
+      document.getElementById('pointsInfoLabel').textContent = `Maks ${q.maxPoints} Poin`;
+      updateDoubtButtonUI(q.sessionId);
+
+      const pct = Math.round(((state.currentIndex + 1) / total) * 100);
+      document.getElementById('progressBarFill').style.width = `${pct}%`;
+
+      const stimulusEl = document.getElementById('stimulusContainer');
+      if (q.stimulusHtml) {
+        stimulusEl.innerHTML = q.stimulusHtml;
+        stimulusEl.classList.remove('hidden');
+      } else {
+        stimulusEl.innerHTML = '';
+        stimulusEl.classList.add('hidden');
+      }
+
+      document.getElementById('questionPrompt').innerHTML = q.prompt;
+
+      const optionsEl = document.getElementById('optionsContainer');
+      optionsEl.innerHTML = '';
+
+      if (q.type === 'single') {
+        const letters = ['A', 'B', 'C', 'D'];
+        const currentAns = state.userAnswers[q.sessionId];
+
+        q.options.forEach((optText, idx) => {
+          const isSelected = currentAns === idx;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `option-card w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3.5 ${
+            isSelected
+              ? 'border-emerald-600 bg-emerald-50/90 text-emerald-950 shadow-xs'
+              : 'border-slate-200 hover:border-emerald-300 bg-white text-slate-800'
+          }`;
+          btn.innerHTML = `
+            <span class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 ${
+              isSelected ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'
+            }">${letters[idx]}</span>
+            <span class="font-medium text-sm sm:text-base leading-snug pt-1.5">${optText}</span>
+          `;
+          btn.addEventListener('click', () => {
+            state.userAnswers[q.sessionId] = idx;
+            renderQuestion();
+            renderGrid();
+          });
+          optionsEl.appendChild(btn);
+        });
+
+      } else if (q.type === 'mcma') {
+        const hint = document.createElement('div');
+        hint.className = 'text-xs font-bold text-teal-900 bg-teal-50 border border-teal-200 px-3.5 py-2 rounded-xl inline-flex items-center gap-1.5 mb-1';
+        hint.innerHTML = '☑️ <span>Pilih pernyataan yang benar — jawaban benar bisa lebih dari 1 (tanda centang ✔)</span>';
+        optionsEl.appendChild(hint);
+
+        const currentAns = Array.isArray(state.userAnswers[q.sessionId]) ? state.userAnswers[q.sessionId] : [];
+
+        q.options.forEach((optText, idx) => {
+          const isChecked = currentAns.includes(idx);
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = `option-card w-full text-left p-4 rounded-2xl border-2 flex items-start gap-3.5 ${
+            isChecked
+              ? 'border-emerald-600 bg-emerald-50/90 text-emerald-950 shadow-xs'
+              : 'border-slate-200 hover:border-emerald-300 bg-white text-slate-800'
+          }`;
+
+          card.innerHTML = `
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 mt-0.5 border-2 ${
+              isChecked
+                ? 'bg-emerald-700 border-emerald-700 text-white'
+                : 'bg-white border-slate-300 text-transparent'
+            }">✔</span>
+            <span class="font-medium text-sm sm:text-base leading-snug pt-0.5">${optText}</span>
+          `;
+
+          card.addEventListener('click', () => {
+            let updated = Array.isArray(state.userAnswers[q.sessionId]) ? [...state.userAnswers[q.sessionId]] : [];
+            if (updated.includes(idx)) {
+              updated = updated.filter(item => item !== idx);
+            } else {
+              updated.push(idx);
+            }
+            state.userAnswers[q.sessionId] = updated;
+            renderQuestion();
+            renderGrid();
+          });
+
+          optionsEl.appendChild(card);
+        });
+
+      } else if (q.type === 'category') {
+        const currentAns = Array.isArray(state.userAnswers[q.sessionId])
+          ? state.userAnswers[q.sessionId]
+          : [null, null, null];
+
+        const tableWrap = document.createElement('div');
+        tableWrap.className = 'overflow-x-auto rounded-2xl border border-slate-200';
+
+        const [col1, col2] = q.headers;
+        const [title1, title2] = q.headerTitles;
+
+        let rowsHtml = '';
+        q.statements.forEach((stmt, rIdx) => {
+          const val = currentAns[rIdx];
+          rowsHtml += `
+            <tr class="border-t border-slate-200 ${rIdx % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}">
+              <td class="p-3.5 sm:p-4 text-sm sm:text-base text-slate-800 font-medium leading-snug">
+                <span class="font-bold text-slate-400 mr-1.5">${rIdx + 1}.</span> ${stmt}
+              </td>
+              <td class="p-2.5 text-center w-20 sm:w-24">
+                <button
+                  type="button"
+                  data-row="${rIdx}"
+                  data-val="${col1}"
+                  class="cat-btn w-full py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition ${
+                    val === col1
+                      ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
+                      : 'bg-white border-slate-200 hover:border-emerald-400 text-slate-700'
+                  }"
+                >${col1}</button>
+              </td>
+              <td class="p-2.5 text-center w-20 sm:w-24">
+                <button
+                  type="button"
+                  data-row="${rIdx}"
+                  data-val="${col2}"
+                  class="cat-btn w-full py-2.5 px-2 rounded-xl font-extrabold text-xs sm:text-sm border-2 transition ${
+                    val === col2
+                      ? 'bg-rose-600 border-rose-600 text-white shadow-xs'
+                      : 'bg-white border-slate-200 hover:border-rose-400 text-slate-700'
+                  }"
+                >${col2}</button>
+              </td>
+            </tr>
+          `;
+        });
+
+        tableWrap.innerHTML = `
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-emerald-700 text-white text-xs sm:text-sm">
+                <th class="p-3.5 font-extrabold">Pernyataan</th>
+                <th class="p-3 text-center font-extrabold">${title1}</th>
+                <th class="p-3 text-center font-extrabold">${title2}</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        `;
+
+        optionsEl.appendChild(tableWrap);
+
+        tableWrap.querySelectorAll('.cat-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const rowIdx = parseInt(btn.getAttribute('data-row'), 10);
+            const chosenVal = btn.getAttribute('data-val');
+            const updated = Array.isArray(state.userAnswers[q.sessionId])
+              ? [...state.userAnswers[q.sessionId]]
+              : [null, null, null];
+            updated[rowIdx] = chosenVal;
+            state.userAnswers[q.sessionId] = updated;
+            renderQuestion();
+            renderGrid();
+          });
+        });
+      }
+
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnFinishPrompt = document.getElementById('btnFinishPrompt');
+
+      btnPrev.disabled = state.currentIndex === 0;
+
+      if (state.currentIndex === total - 1) {
+        btnNext.classList.add('hidden');
+        btnFinishPrompt.classList.remove('hidden');
+      } else {
+        btnNext.classList.remove('hidden');
+        btnFinishPrompt.classList.add('hidden');
+      }
+    }
+
+    // ==================== RENDER QUESTION GRID ====================
+    function renderGrid() {
+      const gridEl = document.getElementById('questionGrid');
+      gridEl.innerHTML = '';
+
+      state.activeQuestions.forEach((q, idx) => {
+        const isCurrent = idx === state.currentIndex;
+        const isDoubt = Boolean(state.doubtFlags[q.sessionId]);
+        const isDone = isQuestionAnswered(q);
+
+        let colorClass = 'bg-slate-100 text-slate-700 hover:bg-slate-200';
+        if (isCurrent) {
+          colorClass = 'bg-teal-600 text-white ring-4 ring-teal-200';
+        } else if (isDoubt) {
+          colorClass = 'bg-amber-400 text-slate-900 hover:bg-amber-500';
+        } else if (isDone) {
+          colorClass = 'bg-emerald-600 text-white hover:bg-emerald-700';
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = q.sessionId;
+        btn.className = `h-10 rounded-xl font-extrabold text-xs sm:text-sm transition flex items-center justify-center ${colorClass}`;
+        btn.addEventListener('click', () => {
+          state.currentIndex = idx;
+          renderQuestion();
+          renderGrid();
+        });
+        gridEl.appendChild(btn);
+      });
+    }
+
+    // ==================== NAVIGATION EVENTS ====================
+    document.getElementById('btnPrev').addEventListener('click', () => {
+      if (state.currentIndex > 0) {
+        state.currentIndex--;
+        renderQuestion();
+        renderGrid();
+      }
+    });
+
+    document.getElementById('btnNext').addEventListener('click', () => {
+      if (state.currentIndex < state.activeQuestions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+        renderGrid();
+      }
+    });
+
+    // ==================== SUBMIT CONFIRMATION MODAL ====================
+    const confirmModal = document.getElementById('confirmModal');
+    const confirmModalMessage = document.getElementById('confirmModalMessage');
+
+    function openSubmitModal() {
+      const total = state.activeQuestions.length;
+      const answered = countAnswered();
+      const unanswered = total - answered;
+      const doubtCount = state.activeQuestions.filter(q => Boolean(state.doubtFlags[q.sessionId])).length;
+
+      let details = [];
+      if (unanswered > 0) {
+        details.push(`<strong class="text-rose-600">${unanswered} soal</strong> belum lengkap dijawab`);
+      }
+      if (doubtCount > 0) {
+        details.push(`<strong class="text-amber-600">${doubtCount} soal</strong> masih ditandai ragu-ragu`);
+      }
+
+      if (details.length > 0) {
+        confirmModalMessage.innerHTML = `Kamu sudah menjawab <strong>${answered} dari ${total} soal</strong>, namun masih ada ${details.join(' dan ')}. Yakin ingin mengakhiri kuis sekarang?`;
+      } else {
+        confirmModalMessage.innerHTML = `Hebat! Seluruh <strong>${total} soal</strong> sudah terjawab lengkap tanpa ragu-ragu. Klik <strong>"Ya, Lihat Nilai!"</strong> untuk melihat hasil skor dan pembahasannya.`;
+      }
+
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    }
+
+    document.getElementById('btnFinishPrompt').addEventListener('click', openSubmitModal);
+    document.getElementById('btnOpenConfirmModal').addEventListener('click', openSubmitModal);
+
+    document.getElementById('btnCancelSubmit').addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+    });
+
+    document.getElementById('btnConfirmSubmit').addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      finishQuizAndShowResults();
+    });
+
+    // ==================== SCORING LOGIC ====================
+    function scoreQuestion(q) {
+      const ans = state.userAnswers[q.sessionId];
+
+      if (q.type === 'single') {
+        return ans === q.correctAnswer ? 1 : 0;
+      }
+
+      if (q.type === 'mcma') {
+        if (!Array.isArray(ans) || ans.length === 0) return 0;
+        const hasWrongOption = ans.some(idx => !q.correctAnswers.includes(idx));
+        if (hasWrongOption) return 0;
+        const correctCount = ans.filter(idx => q.correctAnswers.includes(idx)).length;
+        if (correctCount === q.correctAnswers.length) return 2;
+        if (correctCount >= 1) return 1;
+        return 0;
+      }
+
+      if (q.type === 'category') {
+        if (!Array.isArray(ans)) return 0;
+        let pts = 0;
+        q.correctAnswers.forEach((corrVal, idx) => {
+          if (ans[idx] === corrVal) pts++;
+        });
+        return pts;
+      }
+
+      return 0;
+    }
+
+    // ==================== RESULTS & REVIEW ====================
+    function finishQuizAndShowResults() {
+      stopTimer();
+
+      let totalEarned = 0;
+      let totalMax = 0;
+      const sectionStats = {
+        A: { label: 'Bagian A (PG)', earned: 0, max: 0 },
+        B: { label: 'Bagian B (MCMA)', earned: 0, max: 0 },
+        C: { label: 'Bagian C (Kategori)', earned: 0, max: 0 }
+      };
+
+      state.activeQuestions.forEach(q => {
+        const pts = scoreQuestion(q);
+        totalEarned += pts;
+        totalMax += q.maxPoints;
+        sectionStats[q.section].earned += pts;
+        sectionStats[q.section].max += q.maxPoints;
+      });
+
+      const rawGrade = totalMax > 0 ? (totalEarned / totalMax) * 100 : 0;
+      const finalGradeRounded = Math.round(rawGrade * 10) / 10;
+      const finalGradeDisplay = Number.isInteger(finalGradeRounded)
+        ? String(finalGradeRounded)
+        : finalGradeRounded.toFixed(1);
+
+      document.getElementById('resultStudentIdentity').textContent =
+        `${state.studentName} • Nomor Urut Absen: ${state.studentAbsen} • Waktu: ${formatTime(state.elapsedSeconds)}`;
+      document.getElementById('finalGradeValue').textContent = finalGradeDisplay;
+      document.getElementById('rawScoreSubtitle').textContent = `Skor Mentah: ${totalEarned} / ${totalMax} Poin`;
+
+      const predicateEmoji = document.getElementById('predicateEmoji');
+      const predicateBanner = document.getElementById('predicateBanner');
+      const predicateTitle = document.getElementById('predicateTitle');
+      const predicateDesc = document.getElementById('predicateDesc');
+
+      if (finalGradeRounded >= 85) {
+        predicateEmoji.textContent = '🏆';
+        predicateBanner.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200';
+        predicateTitle.className = 'font-extrabold text-emerald-900 text-base sm:text-lg';
+        predicateTitle.textContent = 'Predikat: Sangat Baik! ⭐⭐⭐⭐⭐';
+        predicateDesc.className = 'text-xs sm:text-sm text-emerald-800 mt-0.5';
+        predicateDesc.textContent = 'Luar biasa! Kamu sudah menguasai materi sistem pencernaan, pernapasan, perjuangan pahlawan daerah, serta kearifan lokal & kebhinekaan dengan sangat baik.';
+      } else if (finalGradeRounded >= 70) {
+        predicateEmoji.textContent = '👏';
+        predicateBanner.className = 'p-4 rounded-2xl bg-teal-50 border border-teal-200';
+        predicateTitle.className = 'font-extrabold text-teal-900 text-base sm:text-lg';
+        predicateTitle.textContent = 'Predikat: Baik! ⭐⭐⭐⭐';
+        predicateDesc.className = 'text-xs sm:text-sm text-teal-800 mt-0.5';
+        predicateDesc.textContent = 'Bagus sekali! Periksa kembali beberapa nomor pada pembahasan di bawah agar nilaimu semakin maksimal.';
+      } else {
+        predicateEmoji.textContent = '💪';
+        predicateBanner.className = 'p-4 rounded-2xl bg-amber-50 border border-amber-200';
+        predicateTitle.className = 'font-extrabold text-amber-900 text-base sm:text-lg';
+        predicateTitle.textContent = 'Predikat: Perlu Berlatih Lagi ⭐⭐⭐';
+        predicateDesc.className = 'text-xs sm:text-sm text-amber-800 mt-0.5';
+        predicateDesc.textContent = 'Tetap semangat belajar! Pelajari pembahasan lengkap di bawah ini, lalu klik "Ulangi Kuis" untuk berlatih kembali.';
+      }
+
+      const breakdownEl = document.getElementById('sectionScoreBreakdown');
+      breakdownEl.innerHTML = '';
+      ['A', 'B', 'C'].forEach(secKey => {
+        const st = sectionStats[secKey];
+        if (st.max > 0) {
+          const card = document.createElement('div');
+          card.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5 sm:p-3';
+          card.innerHTML = `
+            <div class="text-[11px] font-bold text-slate-500">${st.label}</div>
+            <div class="text-base sm:text-lg font-extrabold text-slate-800 mt-0.5">${st.earned} / ${st.max}</div>
+          `;
+          breakdownEl.appendChild(card);
+        }
+      });
+
+      const modeName = state.mode === 'all'
+        ? 'Semua Soal (30 Soal)'
+        : `Bagian ${state.mode} (10 Soal)`;
+
+      let sectionLines = '';
+      ['A', 'B', 'C'].forEach(secKey => {
+        const st = sectionStats[secKey];
+        if (st.max > 0) {
+          sectionLines += `- ${st.label}: ${st.earned}/${st.max}\n`;
+        }
+      });
+
+      state.lastReportText =
+`*LAPORAN HASIL QUIZ IPAS*
+Kelas VI • Latihan Interaktif
+
+Nama Siswa : ${state.studentName}
+No. Absen  : ${state.studentAbsen}
+Mode Quiz  : ${modeName}
+Durasi     : ${formatTime(state.elapsedSeconds)}
+
+*Rincian Skor:*
+${sectionLines.trim()}
+*Total Skor Mentah : ${totalEarned} / ${totalMax}*
+*Nilai Akhir (0-100): ${finalGradeDisplay}*`;
+
+      state.reviewVisible = true;
+      document.getElementById('reviewWrapperCard').classList.remove('hidden');
+      document.getElementById('btnToggleReview').innerHTML = '<span>📖 Sembunyikan Pembahasan</span>';
+      renderReviewList();
+
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderReviewList() {
+      const reviewEl = document.getElementById('reviewListContainer');
+      reviewEl.innerHTML = '';
+
+      state.activeQuestions.forEach(q => {
+        const earned = scoreQuestion(q);
+        const isFull = earned === q.maxPoints;
+        const isPartial = earned > 0 && earned < q.maxPoints;
+
+        const badgeClass = isFull
+          ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
+          : isPartial
+          ? 'bg-amber-100 text-amber-800 border-amber-200'
+          : 'bg-rose-100 text-rose-800 border-rose-200';
+
+        const statusLabel = isFull
+          ? `✅ Benar (${earned}/${q.maxPoints} poin)`
+          : isPartial
+          ? `⚠️ Sebagian Benar (${earned}/${q.maxPoints} poin)`
+          : `❌ Belum Tepat (0/${q.maxPoints} poin)`;
+
+        let answerComparisonHtml = '';
+
+        if (q.type === 'single') {
+          const letters = ['A', 'B', 'C', 'D'];
+          const uIdx = state.userAnswers[q.sessionId];
+          const userText = typeof uIdx === 'number'
+            ? `${letters[uIdx]}. ${q.options[uIdx]}`
+            : '<em>Tidak dijawab</em>';
+          const corrText = `${letters[q.correctAnswer]}. ${q.options[q.correctAnswer]}`;
+
+          answerComparisonHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl ${isFull ? 'bg-emerald-50 border border-emerald-200' : 'bg-rose-50 border border-rose-200'}">
+                <div class="font-bold text-slate-600 mb-0.5">Jawabanmu:</div>
+                <div class="font-semibold text-slate-900">${userText}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-800 mb-0.5">Kunci Jawaban Benar:</div>
+                <div class="font-semibold text-teal-950">${corrText}</div>
+              </div>
+            </div>
+          `;
+        } else if (q.type === 'mcma') {
+          const uArr = Array.isArray(state.userAnswers[q.sessionId]) ? state.userAnswers[q.sessionId] : [];
+          const userItems = uArr.length > 0
+            ? uArr.map(i => `✔ ${q.options[i]}`).join('<br/>')
+            : '<em>Tidak memilih jawaban</em>';
+          const corrItems = q.correctAnswers.map(i => `✔ ${q.options[i]}`).join('<br/>');
+
+          answerComparisonHtml = `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+              <div class="p-3 rounded-xl ${isFull ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50 border border-slate-200'}">
+                <div class="font-bold text-slate-600 mb-1">Pilihanmu:</div>
+                <div class="font-medium text-slate-900 space-y-0.5">${userItems}</div>
+              </div>
+              <div class="p-3 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="font-bold text-teal-800 mb-1">Kunci Jawaban Benar:</div>
+                <div class="font-semibold text-teal-950 space-y-0.5">${corrItems}</div>
+              </div>
+            </div>
+          `;
+        } else if (q.type === 'category') {
+          const uArr = Array.isArray(state.userAnswers[q.sessionId]) ? state.userAnswers[q.sessionId] : [null, null, null];
+          let tableRows = '';
+          q.statements.forEach((stmt, idx) => {
+            const uVal = uArr[idx] || '-';
+            const cVal = q.correctAnswers[idx];
+            const rowOk = uVal === cVal;
+            tableRows += `
+              <tr class="border-t border-slate-200">
+                <td class="p-2.5 text-slate-800">${idx + 1}. ${stmt}</td>
+                <td class="p-2.5 text-center font-extrabold ${rowOk ? 'text-emerald-700' : 'text-rose-600'}">${uVal}</td>
+                <td class="p-2.5 text-center font-extrabold text-teal-700">${cVal}</td>
+              </tr>
+            `;
+          });
+
+          answerComparisonHtml = `
+            <div class="overflow-x-auto rounded-xl border border-slate-200 text-xs sm:text-sm">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 text-slate-700">
+                    <th class="p-2.5 font-bold">Pernyataan</th>
+                    <th class="p-2.5 text-center font-bold w-24">Jawabanmu</th>
+                    <th class="p-2.5 text-center font-bold w-24">Kunci</th>
+                  </tr>
+                </thead>
+                <tbody>${tableRows}</tbody>
+              </table>
+            </div>
+          `;
+        }
+
+        const itemCard = document.createElement('div');
+        itemCard.className = 'rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-3 bg-white';
+        itemCard.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-700 text-white text-xs font-extrabold">No. ${q.sessionId}</span>
+              <span class="text-xs font-bold text-slate-500">${q.sectionLabel}</span>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${badgeClass}">
+              ${statusLabel}
+            </span>
+          </div>
+          <div class="text-sm sm:text-base font-bold text-slate-800">${q.prompt}</div>
+          ${answerComparisonHtml}
+          <div class="p-3 rounded-xl bg-teal-50/80 border border-teal-200 text-xs sm:text-sm text-teal-950">
+            <strong>💡 Pembahasan:</strong> ${q.explanation}
+          </div>
+        `;
+
+        reviewEl.appendChild(itemCard);
+      });
+    }
+
+    // ==================== COPY REPORT, TOGGLE REVIEW & RESTART ====================
+    document.getElementById('btnCopyReport').addEventListener('click', () => {
+      const helper = document.getElementById('clipboardHelper');
+      helper.value = state.lastReportText;
+      helper.classList.remove('sr-only');
+      helper.select();
+      helper.setSelectionRange(0, 99999);
+
+      try {
+        document.execCommand('copy');
+        const toast = document.getElementById('copyFeedbackToast');
+        toast.classList.remove('hidden');
+        setTimeout(() => toast.classList.add('hidden'), 5000);
+      } catch (err) {
+        // Silent fallback
+      }
+      helper.classList.add('sr-only');
+    });
+
+    document.getElementById('btnToggleReview').addEventListener('click', () => {
+      state.reviewVisible = !state.reviewVisible;
+      const wrapper = document.getElementById('reviewWrapperCard');
+      const btn = document.getElementById('btnToggleReview');
+      if (state.reviewVisible) {
+        wrapper.classList.remove('hidden');
+        btn.innerHTML = '<span>📖 Sembunyikan Pembahasan</span>';
+      } else {
+        wrapper.classList.add('hidden');
+        btn.innerHTML = '<span>📖 Lihat Pembahasan Lengkap</span>';
+      }
+    });
+
+    document.getElementById('btnRestartQuiz').addEventListener('click', () => {
+      stopTimer();
+      headerQuizMeta.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      startScreen.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  </script>
+</body>
+</html>
